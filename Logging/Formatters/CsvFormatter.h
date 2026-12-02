@@ -10,3 +10,5 @@ class CsvFormatter:public ILogFormatter{
     public:
     std::string format(const LogEvent&) override;
 };
+
+std::string escapingCSV(const std::string&);

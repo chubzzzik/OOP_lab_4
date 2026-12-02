@@ -4,6 +4,8 @@
 
 enum class LogLevel{INFO, WARNING, ERROR, ALERT};
 
+std::string levelToString(LogLevel level);
+
 struct LogEvent{
     std::string timestamp;
     LogLevel level;

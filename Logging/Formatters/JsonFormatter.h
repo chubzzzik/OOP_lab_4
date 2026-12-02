@@ -10,3 +10,5 @@ class JsonFormatter:public ILogFormatter{
     public:
     std::string format(const LogEvent&) override;
 };
+
+std::string escapingJSON(const std::string&);
