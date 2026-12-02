@@ -46,3 +46,11 @@ const Weight& Product::getWeight() const{
 const Quantity& Product::getQuantity() const{
     return quantity_;
 }
+
+std::ostream& operator<<(std::ostream& os, const Product& product){
+    os << "Id: " << product.getId() <<" категория: "<< product.getCategory()
+    << " имя: " << product.getName() << " цена: " << product.getPrice().getValue()
+    << " вес: "<< product.getWeight().getValue()
+    << " количество: " << product.getQuantity().getValue() << "\n";
+    return os;
+}

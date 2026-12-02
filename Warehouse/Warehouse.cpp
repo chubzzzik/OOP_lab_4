@@ -9,7 +9,10 @@
 
 int Warehouse::nextId_ = 1;
 
-Warehouse::Warehouse() : id_(nextId_){
+Warehouse::Warehouse(std::shared_ptr<ILogger> logger) : id_(nextId_), logger_(logger){
+    if(logger == nullptr){
+        throw std::invalid_argument("This logger does not exist");
+    }
     nextId_++;
 }
 

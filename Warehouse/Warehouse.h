@@ -4,16 +4,20 @@
  
 #include<memory>
 #include<unordered_map>
+#include<ostream>
+
+class ILogger;
 
 class Warehouse{
     private:
     static int nextId_;
     int id_;
     std::unordered_map<int, std::shared_ptr<Product>> products_;
-    
+    std::shared_ptr<ILogger> logger_;
+
     public:
     ~Warehouse() = default;
-    Warehouse();
+    Warehouse(std::shared_ptr<ILogger>);
     int getId() const;
     void addProduct(std::shared_ptr<Product> product);
     void removeProduct(int id);
@@ -23,3 +27,5 @@ class Warehouse{
     void moveProduct(int id, Warehouse& other);
     void listProducts();
 };
+
+std::ostream& operator<<(std::ostream& os, const Warehouse& warehouse);

@@ -12,6 +12,7 @@ class Handler;
 class Delivery;
 class Product;
 class Command;
+class ILogger;
 
 class ShopFacade{
     private:
@@ -19,13 +20,14 @@ class ShopFacade{
     std::shared_ptr<ShopMediator> mediator_;
     std::shared_ptr<CommandHistory> history_;
     std::shared_ptr<Handler> inputHandler_;
+    std::shared_ptr<ILogger> logger_;
 
     std::unordered_map<int, std::shared_ptr<Warehouse>> warehouses_;
 
     public:
     ~ShopFacade() = default;
     ShopFacade(std::shared_ptr<Warehouse> warehouse, std::shared_ptr<ShopMediator> mediator,
-        std::shared_ptr<CommandHistory> history);
+        std::shared_ptr<CommandHistory> history, std::shared_ptr<ILogger> logger);
     void addProduct(const std::string& type, const std::string& name, int price, double weight, int quantity);
     void changePrice(int productId, int newPrice);
     void changeQuantity(int productId, int amount);

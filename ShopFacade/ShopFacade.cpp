@@ -13,8 +13,8 @@
 #include<algorithm>
 
 ShopFacade::ShopFacade(std::shared_ptr<Warehouse> warehouse, std::shared_ptr<ShopMediator> mediator,
-        std::shared_ptr<CommandHistory> history):
-        warehouse_(warehouse), mediator_(mediator), history_(history){
+        std::shared_ptr<CommandHistory> history, std::shared_ptr<ILogger> logger):
+        warehouse_(warehouse), mediator_(mediator), history_(history), logger_(logger){
             if(warehouse == nullptr){
                 throw std::invalid_argument("This Warehouse does not exist");
             }
@@ -23,6 +23,9 @@ ShopFacade::ShopFacade(std::shared_ptr<Warehouse> warehouse, std::shared_ptr<Sho
             }
             if(history == nullptr){
                 throw std::invalid_argument("This Command history does not exist");
+            }
+            if(logger == nullptr){
+                throw std::invalid_argument("This logger does not exist");
             }
 
             warehouses_.emplace(warehouse->getId(), warehouse);

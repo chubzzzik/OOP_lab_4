@@ -3,6 +3,7 @@
 #include"Attributes.h"
 
 #include<string>
+#include<ostream>
 
 class Product{
     private:
@@ -28,3 +29,5 @@ class Product{
     const Weight& getWeight() const;
     const Quantity& getQuantity() const;
 };
+
+std::ostream& operator<<(std::ostream& os, const Product& product);

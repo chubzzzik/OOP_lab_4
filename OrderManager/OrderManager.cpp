@@ -9,6 +9,12 @@
 #include<memory>
 #include<string>
 
+OrderManager::OrderManager(std::shared_ptr<ILogger> logger):logger_(logger){
+    if(logger == nullptr){
+        throw std::invalid_argument("This logger does not exist");
+    }
+}
+
 int OrderManager::createOrder(const std::string& customer, const std::string& region){
     auto order = std::make_shared<Order>(customer, OrderStatus::Pending, region);
     order->subscribe(this);
