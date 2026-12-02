@@ -9,4 +9,8 @@ struct LogEvent{
     LogLevel level;
     std::string source;
     std::string message;
+
+    LogEvent(LogLevel lvl, const std::string& src, const std::string& msg);
+
+    static std::string getCurrentTimestamp();
 };
