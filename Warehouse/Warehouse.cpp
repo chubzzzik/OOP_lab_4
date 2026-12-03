@@ -76,10 +76,13 @@ void Warehouse::moveProduct(int id, Warehouse& other){
 }
 
 void Warehouse::listProducts(){
-    for(auto& t : products_){
-        std::cout << "Id: " <<t.second->getId() << " Категория: " << t.second->getCategory()
-        << " Имя: " << t.second->getName() << " Цена: " << t.second->getPrice().getValue()
-        << " Вес: " << t.second->getWeight().getValue() << " Кол-во: " << t.second->getQuantity().getValue()
-        << "\n";
+    std::cout << *this;
+}
+
+std::ostream& operator<<(std::ostream& os, const Warehouse& warehouse){
+    os << "Warehouse id: " << warehouse.getId() << "\n";
+    for(auto& t : warehouse.products_){
+        os << *(t.second);
     }
+    return os;
 }

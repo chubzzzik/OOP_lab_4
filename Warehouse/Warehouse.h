@@ -26,6 +26,8 @@ class Warehouse{
     void changeQuantity(int id, int delta);
     void moveProduct(int id, Warehouse& other);
     void listProducts();
+
+    friend std::ostream& operator<<(std::ostream& os, const Warehouse& warehouse);
 };
 
 std::ostream& operator<<(std::ostream& os, const Warehouse& warehouse);
