@@ -1,11 +1,15 @@
 #include"Warehouse.h"
 #include"Product.h"
 #include"Attributes.h"
+#include"ILogger.h"
+#include"LogEvent.h"
 
 #include<memory>
 #include<unordered_map>
 #include<stdexcept>
 #include<iostream>
+
+const std::string WAREHOUSE = "WAREHOUSE";
 
 int Warehouse::nextId_ = 1;
 
@@ -29,6 +33,11 @@ void Warehouse::addProduct(std::shared_ptr<Product> product){
         if(it.first == t){ throw std::invalid_argument("This product is already in Warehouse");}
     }
     products_.emplace(product->getId(), product);
+
+    LogEvent event(LogLevel::INFO, WAREHOUSE, "Product #"
+        + std::to_string(product->getId()) + " added to Warehouse");
+        logger_->log(event);
+    
 }
 
 void Warehouse::removeProduct(int id){
@@ -37,6 +46,10 @@ void Warehouse::removeProduct(int id){
         throw std::invalid_argument("Product with this id does not exist");
     }
     products_.erase(it);
+
+    LogEvent event(LogLevel::INFO, WAREHOUSE, "Product #"
+        + std::to_string(id) + " removed from Warehouse");
+        logger_->log(event);
 }
 
 std::shared_ptr<Product> Warehouse::findById(int id){
@@ -52,7 +65,14 @@ void Warehouse::changePrice(int id, int newPrice){
     if(it == products_.end()){
         throw std::invalid_argument("Product with this id does not exist");
     }
+    int oldPrice = it->second->getPrice().getValue();
     it->second->changePrice(newPrice);
+
+    LogEvent event(LogLevel::INFO, "PRICE", "Product #"
+        + std::to_string(id) + " changed price from " + std::to_string(oldPrice) +
+        " to " + std::to_string(newPrice));
+        logger_->log(event);
+
 }
 
 void Warehouse::changeQuantity(int id, int delta){
@@ -61,6 +81,12 @@ void Warehouse::changeQuantity(int id, int delta){
         throw std::invalid_argument("Product with this id does not exist");
     }
     it->second->changeQuantity(delta);
+
+    LogEvent event(LogLevel::INFO, WAREHOUSE, "Product #"
+        + std::to_string(id) + " changed quantity on " + std::to_string(delta) +
+        ", new quantity = " + std::to_string(it->second->getQuantity().getValue()));
+        logger_->log(event);
+
 }
 
 void Warehouse::moveProduct(int id, Warehouse& other){
@@ -73,6 +99,11 @@ void Warehouse::moveProduct(int id, Warehouse& other){
     }
     other.addProduct(it->second);
     products_.erase(it);
+
+    LogEvent event(LogLevel::INFO, WAREHOUSE, "Product #"
+        + std::to_string(id) + " moved from Warehouse #" + std::to_string(this->getId()) +
+        " to Warehouse #" + std::to_string(other.getId()));
+        logger_->log(event);
 }
 
 void Warehouse::listProducts(){

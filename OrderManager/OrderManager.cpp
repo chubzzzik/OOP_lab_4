@@ -2,12 +2,16 @@
 #include"OrderEvent.h"
 #include"OrderStatus.h"
 #include"Order.h"
+#include"ILogger.h"
+#include"LogEvent.h"
 
 #include<iostream>
 #include<algorithm>
 #include<stdexcept>
 #include<memory>
 #include<string>
+
+const std::string ORDER = "ORDER";
 
 OrderManager::OrderManager(std::shared_ptr<ILogger> logger):logger_(logger){
     if(logger == nullptr){
@@ -25,6 +29,12 @@ int OrderManager::createOrder(const std::string& customer, const std::string& re
         customers_.push_back(customer);
     }
     activeOrders_++;
+
+    LogEvent event(LogLevel::INFO, ORDER, "Order #"
+        + std::to_string(order->getId()) + " created, customer " + customer +
+        ", status PENDING");
+    logger_->log(event);
+
     return order->getId();
 }
 
@@ -35,6 +45,11 @@ void OrderManager::cancelOrder(int orderId){
     }
     if(it->second->getStatus() == OrderStatus::Pending || it->second->getStatus() == OrderStatus::Paid){
         it->second->setStatus(OrderStatus::Cancelled);
+
+        LogEvent event(LogLevel::INFO, ORDER, "Order #"
+        + std::to_string(it->second->getId()) + " cancelled, status CANCELLED");
+        logger_->log(event);
+
         return;
     }
     throw std::logic_error("You cannot cancel this order");
@@ -47,6 +62,11 @@ void OrderManager::confirmPayment(int orderId){
     }
     if(it->second->getStatus() == OrderStatus::Pending){
         it->second->setStatus(OrderStatus::Paid);
+
+        LogEvent event(LogLevel::INFO, ORDER, "Order #"
+        + std::to_string(it->second->getId()) + " paid, status PAID");
+        logger_->log(event);
+
         return;
     }
     throw std::logic_error("Order already paid or cancelled");
@@ -59,6 +79,11 @@ void OrderManager::shipOrder(int orderId){
     }
     if(it->second->getStatus() == OrderStatus::Paid){
         it->second->setStatus(OrderStatus::Shipped);
+
+        LogEvent event(LogLevel::INFO, ORDER, "Order #"
+        + std::to_string(it->second->getId()) + " shipped, status SHIPPED");
+        logger_->log(event);
+
         return;
     }
     throw std::logic_error("Order already shipped or cancelled");
@@ -71,6 +96,11 @@ void OrderManager::deliverOrder(int orderId){
     }
     if(it->second->getStatus() == OrderStatus::Shipped){
         it->second->setStatus(OrderStatus::Delivered);
+
+        LogEvent event(LogLevel::INFO, ORDER, "Order #"
+        + std::to_string(it->second->getId()) + " delivered, status DELIVERED");
+        logger_->log(event);
+
         return;
     }
     throw std::logic_error("Order already delivered or cancelled");
@@ -87,29 +117,32 @@ void OrderManager::onOrderEvent(const OrderEvent& event){
         for(const auto& t : orders_){
             if(t.second->getId() == event.getId()){
                 turnover_ += t.second->getTotalPrice();
-                std::cout << "[OrderManager] INFO: заказ №" << event.getId() << " оплачен, оборот = " << turnover_ << "\n"; 
-                return; 
+                return;
             }
         }
-        std::cout << "[OrderManager] WARNING: событие Paid от неизвестного заказа №" << event.getId() << ", оборот не обновлён" << "\n";
+        LogEvent warningEvent(LogLevel::WARNING, ORDER, "Paid event from unknown order #"
+            + std::to_string(event.getId()) + ", turnover not updated");
+        logger_->log(warningEvent);
     }
 
     else if(event.getNewStatus() == OrderStatus::Cancelled){
         if(activeOrders_ == 0){
-            std::cout << "[OrderManager] WARNING: отмена при нулевом счётчике активных заказов — рассинхрон состояния" << "\n";
+            LogEvent warningEvent(LogLevel::WARNING, ORDER,
+                "Cancellation at zero active orders counter: state desynchronization");
+            logger_->log(warningEvent);
             return;
         }
         activeOrders_--;
-        std::cout << "[OrderManager] INFO: заказ отменён, активных заказов: "<< activeOrders_ <<  "\n";
     }
 
     else if(event.getNewStatus() == OrderStatus::Delivered){
         if(activeOrders_ == 0){
-            std::cout << "[OrderManager] WARNING: доставка при нулевом счётчике активных заказов — рассинхрон состояния" << "\n";
+            LogEvent warningEvent(LogLevel::WARNING, ORDER,
+                "Delivery at zero active orders counter: state desynchronization");
+            logger_->log(warningEvent);
             return;
         }
         activeOrders_--;
-        std::cout << "[OrderManager] INFO: заказ доставлен, активных заказов: "<< activeOrders_ <<  "\n";
     }
 }
 

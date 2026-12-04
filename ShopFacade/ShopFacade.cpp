@@ -5,6 +5,8 @@
 #include"Command.h"
 #include"CommandHistory.h"
 #include"Handler.h"
+#include"LogEvent.h"
+#include"LoggingProxy.h"
 
 #include<memory>
 #include<string>
@@ -13,7 +15,7 @@
 #include<algorithm>
 
 ShopFacade::ShopFacade(std::shared_ptr<Warehouse> warehouse, std::shared_ptr<ShopMediator> mediator,
-        std::shared_ptr<CommandHistory> history, std::shared_ptr<ILogger> logger):
+        std::shared_ptr<CommandHistory> history, std::shared_ptr<LoggingProxy> logger):
         warehouse_(warehouse), mediator_(mediator), history_(history), logger_(logger){
             if(warehouse == nullptr){
                 throw std::invalid_argument("This Warehouse does not exist");
@@ -35,19 +37,15 @@ void ShopFacade::addProduct(const std::string& type, const std::string& name, in
     int quantity){
         ProductFactory factory;
         std::shared_ptr<Product> product = factory.createProduct(type, name, price, weight, quantity);
-        int id = product->getId();
         warehouse_->addProduct(product);
-        mediator_->onProductAdded(id);
 }
 
 void ShopFacade::changePrice(int productId, int newPrice){
     warehouse_->changePrice(productId, newPrice);
-    mediator_->onProductChanged(productId);
 }
 
 void ShopFacade::changeQuantity(int productId, int amount){
     warehouse_->changeQuantity(productId, amount);
-    mediator_->onProductChanged(productId);
 }
 
 void ShopFacade::moveProduct(int productId, int targetWarehouseId){
@@ -104,7 +102,22 @@ void ShopFacade::processInput(const std::string& input){
     if(inputHandler_ == nullptr){
         throw std::logic_error("Handler is not picked yet");
     }
-    inputHandler_->handle(input);
+    const std::string command = input.substr(0, input.find(' '));
+    const bool isLoggingConfiguration = command == "set_logger" || command == "set_format";
+    if(!isLoggingConfiguration){
+        LogEvent event(LogLevel::INFO, "USER", input);
+        logger_->log(event);
+    }
+    try{
+        if(!inputHandler_->handle(input)){
+            throw std::invalid_argument("Unknown command");
+        }
+    }
+    catch(const std::exception& error){
+        LogEvent event(LogLevel::ERROR, "ERROR", error.what());
+        logger_->log(event);
+        throw;
+    }
 }
 
 void ShopFacade::addWarehouse(std::shared_ptr<Warehouse> warehouse){
@@ -127,4 +140,12 @@ void ShopFacade::setInputHandler(std::shared_ptr<Handler> handler){
         throw std::invalid_argument("This Handler doe not exist");
     }
     inputHandler_ = handler;
+}
+
+void ShopFacade::setLogger(const std::string& input, const std::string& fileName){
+    logger_->setLoggerFromString(input, fileName);
+}
+
+void ShopFacade::setFormat(const std::string& input){
+    logger_->setFormatterFromString(input);
 }

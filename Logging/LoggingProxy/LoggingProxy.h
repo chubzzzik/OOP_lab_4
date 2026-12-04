@@ -11,6 +11,7 @@ class LogEvent;
 class LoggingProxy:public ILogger{
     private:
     std::unique_ptr<ILogger> currentLogger_;
+    std::string formatterType_ = "text";
 
     public:
     LoggingProxy(std::unique_ptr<ILogger>);

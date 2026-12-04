@@ -58,10 +58,12 @@ void LoggingProxy::setLoggerFromString(const std::string& input,
         }
 
         this->setLogger(std::move(logger));
+        this->setFormatterFromString(formatterType_);
 }
 
 void LoggingProxy::setFormatterFromString(const std::string& input){
     FormatterFactory factory;
     auto formatter = factory.createFormatter(input);
     this->setFormatter(std::move(formatter));
+    formatterType_ = input;
 }

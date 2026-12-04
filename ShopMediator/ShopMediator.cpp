@@ -104,22 +104,11 @@ void ShopMediator::getStatistics() const{
     orderManager_->getStatistics();
 }
 
-void ShopMediator::onProductAdded(int id){
-    warehouse_->findById(id);
-    std::cout <<"Product added: <id: " << id << ">\n";
-}
-
-void ShopMediator::onProductChanged(int id){
-    warehouse_->findById(id);
-    std::cout <<"Product changed: <id: " << id << ">\n";
-}
-
 void ShopMediator::onProductRemoved(int id){
     warehouse_->findById(id);
     if(orderManager_->isProductReserved(id)){
         throw std::logic_error("Product is reserved");
     }
-    std::cout <<"Product removed: <id: " << id << ">\n";
 }
 
 void ShopMediator::listOrders(){

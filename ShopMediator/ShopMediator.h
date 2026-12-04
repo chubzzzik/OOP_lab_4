@@ -31,7 +31,5 @@ class ShopMediator{
     void getStatistics() const;
     void listOrders();
 
-    void onProductAdded(int id);
-    void onProductChanged(int id);
     void onProductRemoved(int id);
 };

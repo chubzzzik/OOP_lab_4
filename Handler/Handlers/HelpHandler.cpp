@@ -29,6 +29,10 @@ bool HelpHandler::handle(const std::string& input){
         << "ship order <id>\n"
         << "show orders\n"
         << "show statistics\n"
+        << "set_logger console\n"
+        << "set_logger file <fileName>\n"
+        << "set_logger null\n"
+        << "set_format <text|json|csv>\n"
         << "help\n";
     return true;
 }
